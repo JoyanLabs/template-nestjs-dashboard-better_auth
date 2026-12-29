@@ -106,7 +106,7 @@
 		"tsx": "^4.20.6",
 		"typescript": "^5.9.3",
 		"unplugin-swc": "^1.5.8",
-		"vite": "^7.1.12",
+		"vite": "^7.3.8",
 		"vitest": "^4.0.3",
 		"vitest-mock-extended": "^3.1.0"
 	},
