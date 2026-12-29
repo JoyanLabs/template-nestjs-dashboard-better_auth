@@ -15,8 +15,11 @@ runs:
   using: "composite"
   steps:
     - name: Authenticate npm 🔑
+      if: inputs.npm_token != ''
       shell: bash
-      run: echo "//registry.npmjs.org/:_authToken=${{ inputs.npm_token }}" > ~/.npmrc
+      env:
+        NPM_TOKEN: ${{ inputs.npm_token }}
+      run: printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$HOME/.npmrc"
     - name: Install pnpm 📦
       uses: pnpm/action-setup@v4
     - name: Cache Dependencies ⌛️
